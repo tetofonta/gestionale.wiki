@@ -14,6 +14,7 @@ sia client che server.
   "react": {/*...*/},
   "toPrinter": [/*...*/],
   "guest": {/*...*/},
+  "load_balancer": {/*...*/},
   "serverIP": "--server ip--",
   "serverPort": /*--server https port--*/,
   "serverPortHttp": /*--server https port--*/,
@@ -28,7 +29,7 @@ viene cosí definito:
 {
 "mysql": {
     "user": "nome utente con cui effettuare la connessione",
-    "host": "hostname o indirizzo ip del DBSM",
+    "host": "hostname o indirizzo ip del DBSM, raggiungibile dalla rete. Non localhost",
     "password": "Password per la connessione",
     "database": "nome del database (generalmente GSagrav2",
     "timestamp_offset": 0,
@@ -63,7 +64,10 @@ Viene cosí definito:
     "opNetwork": {
       "ip": [192, 168, 1, 0],
       "subnet": 24
-    }
+    },
+    "use_ssl": false,
+    "lb_use_ssl": true,
+    "only_from_balanced": false
   }
 }
 ```
@@ -75,6 +79,11 @@ Nell'esempio la rete dalla quale sará possibile accedere al sistema é
 **`192.168.1.0/24`** equivalente a **`192.168.1.0 SN: 255.255.255.0`**
 Nel caso non si voglia utilizzare un filtro della rete é possibile impostare
 il campo subnet a 0, ed eventualmente il valore `ip` a `[0, 0, 0, 0]`.
+
+- `use_ssl` definisce se il web server debba utilizzare una connessione cifrata.
+- `lb_use_ssl` definisce se il load balancer debba utilizzare una connessione cifrata verso gli host.
+- `only_from_balanced` controlla se i web server accettino le richieste dirette o solo quelle provenienti
+dal web server.
 
 ### mqtt
 ```json
@@ -94,6 +103,9 @@ il campo subnet a 0, ed eventualmente il valore `ip` a `[0, 0, 0, 0]`.
         "order-guest": "order/guest",
         "order-listmsg": "order/msg",
         "order-listch": "order/channel",
+        "track": "analytics/tracking",
+        "load_send": "load/send",
+        "load_access": "load/sub",
         "listSendTimeout": 2
     }
 }
@@ -103,7 +115,7 @@ gli indirizzi di binding sono gli indirizzi dove ascoltare per la ricezione dei 
 posti a `0.0.0.0` per indicare tutti gli indirizzi disponibili della macchina.
 - I parametri port e secure corrispondono alle porte per la comunicazione dei pacchetti normali
 e dei pacchetti sotto TLS.
-- I parametri `order-*` definiscono i nomi dei topic sui quali inviare le varie tipologie
+- I parametri `order-*`, `track` e `load_*` definiscono i nomi dei topic sui quali inviare le varie tipologie
 relativi, mentre il topic `track` definisce il topic di invio delle statistiche di utilizzo da parte dei client
 Il parametro `listSendTimeout` rappresenta il limite di tempo accettato per ricevere le 
 liste degli ordini guest
@@ -204,22 +216,49 @@ Non verranno stampati negli scontrini.
 ```
 Il parametro `timeout` determina il tempo massimo trascorribile per cui un ordine self service sia valido.
 
-### serverIP
+### load_balancer
 
-L'indirizzo IP del server
+```json
+{
+    "load_intervals": 10,
+    "allowed_hosts": ["217.0.15.2", "217.0.15.3"],
+    "log_packets": true,
+    "log_filter": ["client", "header", "body", "response"],
+    "load_balanced_sign_header": "Load-Balanced",
+    "timeout": 20
+}
+```
 
-### serverPort
+- `load_intervals` definisce il numero di secondi tra l'invio di un carico server da parte del web server
+ e il seguente
+- `allowed_hosts`: Una lista degli host che possono connettersi al load balancer e riceverne le richieste
+- `log_packets` se true le richieste ricevute verranno salvate nel file di log, altrimenti non ve ne sará
+traccia
+- `log_filter` é una lista di chiavi corrspondenti alle parti di pacchitto da salvare: non ha influenza 
+se `log_packets` é uguale a false;
+    - client: ip del mittente
+    - header: header della richiesta
+    - body: corpo della richiesta
+    - response: risposta del webserver
 
-La porta di ascolto principale (https) su cui ascoltare
+### root
 
-### serverPortHttp
-
-La porta http su cui ascoltare per richieste.
-
-### sagraName
-
-Il nome dell'evento
-
-### printerName
-
-Il nome della stampante salvata all'interno di CUPS su cui effettuare le stampe.
+```json
+{
+  "static_root": "/absolute/poth/to/backend/static/folder",
+  "serverIP": "--ip con cui raggiungere il gestionale dalle reti--",
+  "MQTTIP": "--ip con cui raggiungere il server--",
+  "loginIP": "--ip con cui raggiungere il captive portal--",
+  "managerIP": "--ip con cui raggiungere il gestore--",
+  "serverPort": 5000, //Porta su cui i webserver rimarranno in ascolto
+  "serverPortHttp": 6000, //Porta su cui i webserver rimarranno in ascolto HTTP se network.use_ssl == true
+  "serverLoginPort": 9000, //Porta su cui il captive portal rimarrá in ascolto per connessioni (http) 
+                           //compito del firewall impedirne l'accesso da reti guest
+  "managerPort": 7000, //Porta su cui il captive portal rimarrá in ascolto per connessioni (http)
+  "loadBalancerPort": 8000, //Porta su cui il load balancer rimarrá in ascolto
+  "loadBalancerPortHttp": 4000, //Porta su cui il load balancer rimarrá in ascolto HTTP se network.lb_use_ssl == true
+  "loginBind": "--interfaccia di binding del server di login--",
+  "sagraName": "--nome della sagra--",
+  "printerName": "--nome della stampante di rete per la stampa degli ordini--"
+}
+```
