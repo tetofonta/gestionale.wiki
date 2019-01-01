@@ -11,11 +11,20 @@ $ git clone https://github.com/tetofonta/gestionale
 Una volta portato a termine lo scaricamento, verificare che i prerequisiti siano soddisfatti.
 Devono esser presenti sulla macchina i seguenti applicativi: 
 - __YARN__ installabile tramite npm
+- __openssl__ utilizzato per la creazione di certificati per la sicurezza https
+- un server __mysql__ o installazioni equivalenti raggiungibile
+- __nano__ come text editor predefinito
+
+## Software richiesti
+
+### per orderPrinter
 - un softwer, richiamabile tramite il comando __lpr__ per la stampa mediante cups:
 é possibile utilizzare qualsiasi altra piattaforma fornendo un link ad un applicativo equivalente
-- __openssl__ utilizzato per la creazione di certificati per la sicurezza https
-- __mysql__ o installazioni equivalenti
-- __nano__ come text editor predefinito
+
+### per CAPTIVE
+- un softwer, richiamabile tramite il comando __arping__ per la verifica dei client connessi al captive
+portal
+- un softwer, richiamabile tramite il comando __iptables__ per gestire il traffico del captive portal
 
 Verificata la presenza di tutti i componenti, eseguire lo script di configurazione con il comando
 ```bash
@@ -48,24 +57,12 @@ Esso lancerá la suite di test con __mocha__
 
 ## Compilazione
 
-Per compilare gli eseguibili in formato binario, modificare il contenuto del file "deploy.sh" nel modo seguente:
+Per compilare gli eseguibili in formato binario eseguire deploy.sh nella directory principale
 ```bash
-#!/usr/bin/env bash
-buildTargets="node6-linux-x64" #<-- List args here
-
-#build skeleton
-mkdir -p output
-...
+$ bash ./deploy.bash targets [server.crt server.key]
 ```
 
-Sotto la voce ```buildTargets``` inserire la lista di versioni, separate da una virgola, volute.
-le versioni sono cosí definite:
-```
-node[version]-[platform]-[arch]
-```
-una volta completata la modifica, eseguire il comando
-```bash
-$ yarn deploy
-```
+dove `target` corrisponde una lista (separata da virgola) delle distribuzioni da compilare:
+__`node[version]-[platform]-[arch]`__ (es `node10-linux-x64`)
 
-Verranno rigenerati i certificati, e consequentemente il risultato sará utilizzabile nella cartella ```./output```
+Verranno rigenerati i certificati, e consequentemente il risultato sará utilizzabile nella cartella `./output`

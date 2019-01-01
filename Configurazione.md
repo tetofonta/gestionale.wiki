@@ -65,9 +65,16 @@ Viene cosí definito:
       "ip": [192, 168, 1, 0],
       "subnet": 24
     },
-    "use_ssl": false,
+    "iptables": "iptables",
+    "host_internet_minutes": 60,
+    "use_ssl": true,
     "lb_use_ssl": true,
-    "only_from_balanced": false
+    "captive_login_use_ssl": true,
+    "only_from_balanced": false,
+    "registration_timeout": 900,
+    "internet_iface": "enp3s0",
+    "guest_interface": "wlp2s0",
+    "renew_interval": 10
   }
 }
 ```
@@ -78,12 +85,21 @@ contiene il numero di bit della maschera di sottorete.
 Nell'esempio la rete dalla quale sará possibile accedere al sistema é
 **`192.168.1.0/24`** equivalente a **`192.168.1.0 SN: 255.255.255.0`**
 Nel caso non si voglia utilizzare un filtro della rete é possibile impostare
-il campo subnet a 0, ed eventualmente il valore `ip` a `[0, 0, 0, 0]`.
+il campo `subnet` a 0, ed eventualmente il valore `ip` a `[0, 0, 0, 0]`.
 
+- `iptables` Comando di iptables
+- `host_internet_minutes` Durata massima della connessione per il client
 - `use_ssl` definisce se il web server debba utilizzare una connessione cifrata.
 - `lb_use_ssl` definisce se il load balancer debba utilizzare una connessione cifrata verso gli host.
+- `captive_login_use_ssl` definisce se il captive portal debba utilizzare una connessione cifrata verso gli host.
 - `only_from_balanced` controlla se i web server accettino le richieste dirette o solo quelle provenienti
 dal web server.
+- `client_speed_limit` decide la limitazione di banda per i client connessi ad internet (pacchetti/s)
+- `registration_timeout` secondi di validitá delle credenziali internet prima del login
+- `internet_iface` nome dell'interfaccia verso cui indirizzare il traffico per internet.
+- `guest_interface` nome dell'interfaccia della rete guest
+- `renew_interval` intervallo in secondi tra i ping del captive portal per verificare la presenza del client
+e la sua identitá mediante arping.
 
 ### mqtt
 ```json
@@ -257,7 +273,6 @@ se `log_packets` é uguale a false;
   "managerPort": 7000, //Porta su cui il captive portal rimarrá in ascolto per connessioni (http)
   "loadBalancerPort": 8000, //Porta su cui il load balancer rimarrá in ascolto
   "loadBalancerPortHttp": 4000, //Porta su cui il load balancer rimarrá in ascolto HTTP se network.lb_use_ssl == true
-  "loginBind": "--interfaccia di binding del server di login--",
   "sagraName": "--nome della sagra--",
   "printerName": "--nome della stampante di rete per la stampa degli ordini--"
 }
