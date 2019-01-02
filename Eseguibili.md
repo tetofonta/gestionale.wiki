@@ -113,6 +113,9 @@ Il sistema di ordini guest é un database distribuito con uno o piú sorvegliant
 Alla ricezione di un nuovo ordine guest, ogni applicativo di gestione self lo salverá nella propria lista locale.
 Non avere un sistema cetrale puó portare a discrepanze nelle liste, perció, ogni `mqtt.listRefresh` secondi, 
 la lista verrá redistribuita dal processo avviato con flag `-worker-enable`.
+La lista verrá distribuita anche nel caso un nuovo host entri nella rete.
+
+-- sequence diagram --
 
 ### orderPrinter-*
 
@@ -134,8 +137,20 @@ a tutti i load balancer presenti e connessi che la macchina é disponibile all'a
 Periodicamente, con intervalli definiti da `load_balancer.load_intervals` secondi, l'applicazione
 invierá il proprio carico di lavoro.
 
+![login process](https://raw.githubusercontent.com/tetofonta/gestionale/master/images/logincall.png)
+
+Durante le chiamate api, verrá inviata una richiesta per verificare che l'utente sia loggato (nel caso sia richiesto)
+
+![presentation](https://raw.githubusercontent.com/tetofonta/gestionale/master/images/presentation.png)
+
+Se il mittente della richiesta é un client della rete guest, le funzioni private verranno oscurate e 
+verranno concesse solo determinate azioni; mentre l'applicazione completa potrá essere raggiunta solo tramite
+le rete OP.
+
 ### lb-*
 
 L'applicativo mantiene una mappa con il carico di ogni host.
 alla ricezione di una richiesta, viene estratto l'host con carico minore e la richiesta verrá inoltrata.
 In oltre, i dati possono essere salvati, impostati tramite le configurazioni presenti in `load_balancer`.
+
+-- sequence for auth and choose --
