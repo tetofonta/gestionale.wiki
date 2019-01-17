@@ -18,13 +18,13 @@ Devono esser presenti sulla macchina i seguenti applicativi:
 ## Software richiesti
 
 ### per orderPrinter
-- un softwer, richiamabile tramite il comando __lpr__ per la stampa mediante cups:
+- un software, richiamabile tramite il comando __lpr__ per la stampa mediante cups:
 é possibile utilizzare qualsiasi altra piattaforma fornendo un link ad un applicativo equivalente
 
 ### per CAPTIVE
-- un softwer, richiamabile tramite il comando __arping__ per la verifica dei client connessi al captive
+- un software, richiamabile tramite il comando __arping__ per la verifica dei client connessi al captive
 portal
-- un softwer, richiamabile tramite il comando __iptables__ per gestire il traffico del captive portal
+- un software, richiamabile tramite il comando __iptables__ per gestire il traffico del captive portal
 
 Verificata la presenza di tutti i componenti, eseguire lo script di configurazione con il comando
 ```bash
