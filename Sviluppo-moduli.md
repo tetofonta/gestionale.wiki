@@ -107,7 +107,7 @@ deve esporre una sola funzione nominata run con i seguenti parametri:
     username: "token"
 }
 ```
-
+'''
 disponibili al testing i seguenti utenti con relativi previlegi:
 user | password | AMMINISTRAZIONE | BUONI | CASSA | EDITOR | MAGAZZINO | STATISTICHE | STORICO | UTENTI
 zGCUMaGmze | GlAJ7ZHzFT | [x] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] 
@@ -118,7 +118,7 @@ crbofQFG90 | Ln13m9rQzp | [ ] | [ ] | [ ] | [ ] | [x] | [ ] | [ ] | [ ]
 tF4zBelNuu | 1jNHAkg2ZS | [ ] | [ ] | [ ] | [ ] | [ ] | [x] | [ ] | [ ] 
 vhl7gGF4GY | mCykuYdwUr | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [x] | [ ] 
 Jphx9LMutr | 0u6DbIO8eq | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [x] 
-
+'''
 
 
 #### Special Types
